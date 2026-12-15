@@ -1,0 +1,7 @@
+body { font-family: sans-serif; max-width: 480px; margin: 40px auto; padding:
+0 16px; }
+form { display: flex; gap: 8px; margin-bottom: 12px; }
+#title { flex: 1; }
+li { display: flex; gap: 8px; margin: 8px 0; }
+li span { flex: 1; }
+#message { color: #b00020; }
