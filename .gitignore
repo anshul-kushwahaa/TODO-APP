@@ -13,3 +13,6 @@ data/
 
 # build output
 target/
+
+# Postman local workspace link
+.postman/
