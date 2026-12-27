@@ -1,0 +1,15 @@
+# logs
+*.log
+
+# editor / local
+.vscode/
+
+# secrets & local data
+.env
+.env.*
+*.mv.db
+*.trace.db
+data/
+
+# build output
+target/

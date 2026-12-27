@@ -1,0 +1,16 @@
+package com.todoapp.dto;
+
+import com.todoapp.model.Priority;
+import jakarta.validation.constraints.Size;
+
+import java.time.LocalDate;
+
+/** Partial update (PATCH): only non-null fields are applied. */
+public record TodoPatchRequest(
+        @Size(max = 200, message = "Title must be at most 200 characters") String title,
+        @Size(max = 2000, message = "Description must be at most 2000 characters") String description,
+        Boolean completed,
+        Priority priority,
+        LocalDate dueDate,
+        @Size(max = 50, message = "Category must be at most 50 characters") String category) {
+}

@@ -1,24 +1,195 @@
 <!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>My Todos</title>
-        <link rel="stylesheet" href="style.css">
-    </head>
-    <body>
-        <h1>My Todos</h1>
-        <form id="form">
-            <input id="title" placeholder="What needs doing?">
-            <button>Add</button>
-        </form>
-        <select id="filter">
-            <option value="">All</option>
-            <option value="false">Open</option>
-            <option value="true">Done</option>
-        </select>
-        <p id="message"></p>
-        <ul id="list"></ul>
-        <script src="app.js"></script>
-    </body>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#4f46e5">
+    <title>TaskFlow – Plan your day, finish your work</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===================== AUTH ===================== -->
+<div id="auth-view" class="auth-shell">
+    <button class="icon-btn theme-toggle auth-theme" type="button" title="Switch light / dark mode" aria-label="Switch light or dark mode"></button>
+    <aside class="auth-hero">
+        <div class="logo"><span class="logo-mark"></span> TaskFlow</div>
+        <h1>Plan your day.<br>Finish your work.</h1>
+        <p>A fast, focused task manager with priorities, due dates, categories and a dashboard that shows your progress.</p>
+        <ul class="hero-points">
+            <li>Smart views: Today, Upcoming, Overdue</li>
+            <li>Priorities, categories and powerful search</li>
+            <li>Live dashboard with weekly activity</li>
+            <li>Keyboard shortcuts &amp; dark mode</li>
+        </ul>
+    </aside>
+
+    <main class="auth-panel">
+        <div class="auth-card">
+            <div class="tabs" role="tablist">
+                <button id="tab-login" class="tab active" type="button" role="tab">Log in</button>
+                <button id="tab-register" class="tab" type="button" role="tab">Create account</button>
+            </div>
+            <h2 id="auth-title">Welcome back</h2>
+            <p id="auth-sub" class="muted">Log in to continue to your tasks.</p>
+
+            <form id="auth-form">
+                <label>Username
+                    <input id="auth-username" required minlength="3" maxlength="30" autocomplete="username"
+                           placeholder="e.g. alex_dev">
+                </label>
+                <label>Password
+                    <span class="pw">
+                        <input id="auth-password" type="password" required minlength="8" maxlength="72"
+                               autocomplete="current-password" placeholder="At least 8 characters">
+                        <button id="pw-toggle" type="button" class="ghost sm" aria-label="Show password">Show</button>
+                    </span>
+                </label>
+                <p id="auth-message" class="error" role="alert"></p>
+                <button id="auth-submit" class="primary lg">Log in</button>
+            </form>
+        </div>
+    </main>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div id="app-view" class="shell" hidden>
+    <div id="scrim" class="scrim"></div>
+
+    <aside id="sidebar" class="sidebar">
+        <div class="logo"><span class="logo-mark"></span> TaskFlow</div>
+
+        <button id="side-new" class="primary new-btn" type="button"></button>
+
+        <nav id="nav" class="nav" aria-label="Views"></nav>
+
+        <div class="nav-title">Categories</div>
+        <nav id="cat-nav" class="nav" aria-label="Categories"></nav>
+
+        <div class="side-foot">
+            <div class="user">
+                <div id="avatar" class="avatar"></div>
+                <div class="user-meta"><b id="whoami"></b><span class="muted">Signed in</span></div>
+            </div>
+            <div class="foot-actions">
+                <button id="logout" class="icon-btn" type="button" title="Log out" aria-label="Log out"></button>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main">
+        <header class="top">
+            <button id="menu" class="icon-btn only-mobile" type="button" aria-label="Open menu"></button>
+            <h1 id="view-title">Dashboard</h1>
+            <div class="search">
+                <span id="search-icon"></span>
+                <input id="search" type="search" placeholder="Search tasks…  ( / )" aria-label="Search tasks">
+            </div>
+            <button class="icon-btn theme-toggle" type="button" title="Switch light / dark mode (T)" aria-label="Switch light or dark mode"></button>
+            <button id="top-new" class="primary" type="button"></button>
+        </header>
+
+        <div class="content">
+            <!-- Dashboard -->
+            <section id="view-dashboard">
+                <div class="greeting">
+                    <h2 id="greeting"></h2>
+                    <p id="subgreeting" class="muted"></p>
+                </div>
+                <div id="stat-cards" class="stat-cards"></div>
+                <div class="grid">
+                    <div class="card"><h3>Completion</h3><div id="donut" class="donut-wrap"></div></div>
+                    <div class="card wide"><h3>Last 7 days</h3><div id="activity"></div></div>
+                    <div class="card"><h3>Open by priority</h3><div id="priority-bars"></div></div>
+                </div>
+                <div class="section-head">
+                    <h3>Up next</h3>
+                    <button id="see-all" class="link" type="button">View all tasks →</button>
+                </div>
+                <ul id="upnext" class="list"></ul>
+            </section>
+
+            <!-- Task list -->
+            <section id="view-tasks" hidden>
+                <form id="quick-add" class="quick-add">
+                    <input id="qa-title" placeholder="Add a task and press Enter…" maxlength="200" aria-label="Quick add">
+                    <select id="qa-priority" aria-label="Priority">
+                        <option value="LOW">Low</option>
+                        <option value="MEDIUM" selected>Medium</option>
+                        <option value="HIGH">High</option>
+                    </select>
+                    <input id="qa-due" type="date" aria-label="Due date">
+                    <button class="primary">Add</button>
+                </form>
+
+                <div class="toolbar">
+                    <span id="result-count" class="muted"></span>
+                    <span class="spacer"></span>
+                    <button id="clear-done" class="ghost sm danger-text" type="button" hidden>Clear completed</button>
+                    <select id="f-priority" aria-label="Filter by priority">
+                        <option value="">Any priority</option>
+                        <option value="HIGH">High</option>
+                        <option value="MEDIUM">Medium</option>
+                        <option value="LOW">Low</option>
+                    </select>
+                    <select id="f-sort" aria-label="Sort">
+                        <option value="createdAt,desc">Newest first</option>
+                        <option value="createdAt,asc">Oldest first</option>
+                        <option value="dueDate,asc">Due date</option>
+                        <option value="title,asc">Title A–Z</option>
+                    </select>
+                </div>
+
+                <ul id="list" class="list"></ul>
+                <nav id="pager" class="pager" aria-label="Pagination"></nav>
+            </section>
+        </div>
+        <footer class="hint muted">Shortcuts: <kbd>N</kbd> new task · <kbd>/</kbd> search · <kbd>T</kbd> theme · <kbd>Esc</kbd> close</footer>
+    </div>
+</div>
+
+<!-- ===================== TASK DIALOG ===================== -->
+<dialog id="task-dialog">
+    <form id="task-form">
+        <div class="dlg-head">
+            <h2 id="task-dlg-title">New task</h2>
+            <button id="t-close" type="button" class="icon-btn" aria-label="Close"></button>
+        </div>
+        <label>Title
+            <input id="t-title" required maxlength="200" placeholder="What needs to be done?">
+        </label>
+        <label><span>Description <span class="muted">(optional)</span></span>
+            <textarea id="t-desc" rows="3" maxlength="2000" placeholder="Add details, links, notes…"></textarea>
+        </label>
+        <div class="row">
+            <label>Priority
+                <select id="t-priority">
+                    <option value="LOW">Low</option>
+                    <option value="MEDIUM" selected>Medium</option>
+                    <option value="HIGH">High</option>
+                </select>
+            </label>
+            <label>Due date
+                <input id="t-due" type="date">
+            </label>
+        </div>
+        <label>Category
+            <input id="t-category" list="categories" maxlength="50" placeholder="e.g. Work, Home, Study">
+        </label>
+        <datalist id="categories"></datalist>
+        <p id="task-message" class="error" role="alert"></p>
+        <div class="dlg-actions">
+            <button id="t-delete" type="button" class="ghost danger-text" hidden>Delete</button>
+            <span class="spacer"></span>
+            <button id="t-cancel" type="button" class="ghost">Cancel</button>
+            <button id="t-save" class="primary">Save task</button>
+        </div>
+    </form>
+</dialog>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
 </html>
